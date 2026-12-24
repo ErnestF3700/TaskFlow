@@ -46,6 +46,19 @@ public class TaskService {
                 .orElseThrow(() -> new IllegalStateException("Authenticated user not found"));
     }
 
+    // Walidacja dat zadania
+    private void validateTaskDates(
+            java.time.LocalDateTime startDate,
+            java.time.LocalDateTime dueDate) {
+
+        if (startDate != null &&
+                dueDate != null &&
+                dueDate.isBefore(startDate)) {
+            throw new IllegalArgumentException(
+                    "Due date cannot be before start date");
+        }
+    }
+
     // Pobieranie tylko własnych zadań
     public List<TaskResponse> getTasks() {
 
@@ -61,6 +74,7 @@ public class TaskService {
     public long getTaskCount() {
 
         User currentUser = getCurrentUser();
+
         return taskRepository.countByUserId(currentUser.getId());
     }
 
@@ -85,7 +99,7 @@ public class TaskService {
                 .map(this::mapToResponse);
     }
 
-    // Tworzenie zadania z automatycznym przypisaniem właściciela
+    // Tworzenie zadania
     public TaskResponse addTask(CreateTaskRequest request) {
 
         User currentUser = getCurrentUser();
@@ -97,12 +111,18 @@ public class TaskService {
                     "Task title cannot be empty");
         }
 
+        validateTaskDates(
+                request.getStartDate(),
+                request.getDueDate());
+
         Task newTask = new Task(
                 null,
                 title.trim(),
                 request.getDescription(),
                 false);
 
+        newTask.setStartDate(request.getStartDate());
+        newTask.setDueDate(request.getDueDate());
         newTask.setUser(currentUser);
 
         Task savedTask = taskRepository.save(newTask);
@@ -123,6 +143,10 @@ public class TaskService {
                     "Task title cannot be empty");
         }
 
+        validateTaskDates(
+                request.getStartDate(),
+                request.getDueDate());
+
         return taskRepository.findByIdAndUserId(
                 id, currentUser.getId())
                 .map(task -> {
@@ -130,6 +154,8 @@ public class TaskService {
                     task.setTitle(request.getTitle().trim());
                     task.setDescription(request.getDescription());
                     task.setCompleted(request.isCompleted());
+                    task.setStartDate(request.getStartDate());
+                    task.setDueDate(request.getDueDate());
 
                     Task updatedTask = taskRepository.save(task);
 
@@ -161,6 +187,8 @@ public class TaskService {
                 task.getId(),
                 task.getTitle(),
                 task.getDescription(),
-                task.isCompleted());
+                task.isCompleted(),
+                task.getStartDate(),
+                task.getDueDate());
     }
 }
