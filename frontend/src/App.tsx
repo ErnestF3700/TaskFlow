@@ -1,9 +1,18 @@
 
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate,
+} from 'react-router-dom';
 
+import Home from './pages/Home';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import Dashboard from './pages/Dashboard';
+import Calendar from './pages/Calendar';
+import ProtectedRoute from './components/ProtectedRoute';
+import DashboardLayout from './layouts/DashboardLayout';
 
 import './App.css';
 
@@ -11,20 +20,21 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* Strona główna przekierowuje do logowania */}
-        <Route path="/" element={<Navigate to="/login" replace />} />
-
-        {/* Logowanie */}
+        {/* Public pages */}
+        <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
-
-        {/* Rejestracja */}
         <Route path="/register" element={<Register />} />
 
-        {/* Dashboard */}
-        <Route path="/dashboard" element={<Dashboard />} />
+        {/* Protected application */}
+        <Route element={<ProtectedRoute />}>
+          <Route element={<DashboardLayout />}>
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/calendar" element={<Calendar />} />
+          </Route>
+        </Route>
 
-        {/* Nieznany adres */}
-        <Route path="*" element={<Navigate to="/login" replace />} />
+        {/* Unknown route */}
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
   );
